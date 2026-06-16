@@ -3,19 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>CRC-16-CCITT (0x1021) File Checker</title>
+  <title>CRC File Checker</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-    
+    * { box-sizing: border-box; }
     :root {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       margin: 0;
       --primary: #0ea5a4;
       --primary-dark: #0d8988;
       --primary-light: #e0f5f5;
-      --secondary: #475569;
       --bg-main: #f8fafc;
       --bg-card: #ffffff;
       --text-primary: #0f172a;
@@ -26,7 +22,6 @@
       --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -1px rgba(0,0,0,0.04);
       --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.04);
     }
-    
     body {
       display: flex;
       min-height: 100vh;
@@ -36,51 +31,36 @@
       color: var(--text-primary);
       padding: 20px;
     }
-    
     .card {
-      width: min(900px, 100%);
+      width: min(960px, 100%);
       background: var(--bg-card);
       border-radius: 24px;
       padding: 48px;
       box-shadow: var(--shadow-lg);
-      backdrop-filter: blur(10px);
       animation: slideUp 0.5s ease-out;
     }
-    
     @keyframes slideUp {
-      from {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    
-    .header {
-      text-align: center;
-      margin-bottom: 40px;
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
     }
-    
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .header { text-align: center; margin-bottom: 40px; }
     h1 {
       margin: 0 0 12px;
       font-size: 28px;
       font-weight: 700;
-      color: var(--text-primary);
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
     }
-    
-    p.lead {
-      margin: 0;
-      color: var(--text-secondary);
-      font-size: 15px;
-      line-height: 1.6;
-    }
-    
+    p.lead { margin: 0; color: var(--text-secondary); font-size: 15px; line-height: 1.6; }
+
     .upload-section {
       background: var(--bg-main);
       border: 2px dashed var(--border);
@@ -91,254 +71,116 @@
       margin-bottom: 24px;
       cursor: pointer;
     }
-    
-    .upload-section:hover,
-    .upload-section.drag-over {
-      border-color: var(--primary);
-      background: var(--primary-light);
-    }
-    
-    .upload-section.has-file {
-      border-style: solid;
-      border-color: var(--primary);
-      background: var(--primary-light);
-    }
-    
-    .file-input-wrapper {
-      position: relative;
-      display: inline-block;
-      margin-bottom: 16px;
-    }
-    
-    input[type=file] {
-      position: absolute;
-      opacity: 0;
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
-    }
-    
+    .upload-section:hover, .upload-section.drag-over { border-color: var(--primary); background: var(--primary-light); }
+    .upload-section.has-file { border-style: solid; border-color: var(--primary); background: var(--primary-light); }
+
+    .file-input-wrapper { position: relative; display: inline-block; margin-bottom: 16px; }
+    input[type=file] { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
     .file-input-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 14px 28px;
-      background: white;
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--text-primary);
-      transition: all 0.3s ease;
-      box-shadow: var(--shadow-sm);
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 28px; background: white; border: 2px solid var(--border);
+      border-radius: 12px; cursor: pointer; font-weight: 600; color: var(--text-primary);
+      transition: all 0.3s ease; box-shadow: var(--shadow-sm);
     }
-    
-    .file-input-label:hover {
-      border-color: var(--primary);
-      box-shadow: var(--shadow-md);
-      transform: translateY(-2px);
-    }
-    
-    .file-icon {
-      width: 24px;
-      height: 24px;
-      fill: var(--primary);
-    }
-    
-    .file-name {
-      display: block;
-      margin-top: 12px;
-      font-size: 14px;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-    
+    .file-input-label:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .file-icon { width: 24px; height: 24px; fill: var(--primary); }
+    .file-name { display: block; margin-top: 12px; font-size: 14px; color: var(--text-secondary); font-weight: 500; }
+
     button {
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-      border: 0;
-      color: white;
-      padding: 14px 32px;
-      border-radius: 12px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 15px;
-      transition: all 0.3s ease;
-      box-shadow: var(--shadow-md);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      border: 0; color: white; padding: 14px 32px; border-radius: 12px;
+      cursor: pointer; font-weight: 600; font-size: 15px; transition: all 0.3s ease;
+      box-shadow: var(--shadow-md); display: inline-flex; align-items: center; gap: 8px;
     }
-    
-    button:hover:not([disabled]) {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 12px -2px rgba(14, 165, 164, 0.3);
-    }
-    
-    button:active:not([disabled]) {
-      transform: translateY(0);
-    }
-    
-    button[disabled] {
-      opacity: 0.5;
-      cursor: not-allowed;
-      transform: none !important;
-    }
-    
-    .result {
+    button:hover:not([disabled]) { transform: translateY(-2px); box-shadow: 0 8px 12px -2px rgba(14,165,164,0.3); }
+    button:active:not([disabled]) { transform: translateY(0); }
+    button[disabled] { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+    /* Results grid */
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
       margin-top: 32px;
-      padding: 0;
+    }
+    @media (max-width: 680px) { .results-grid { grid-template-columns: 1fr; } }
+
+    .result {
       border-radius: 16px;
       background: var(--bg-main);
       border: 1px solid var(--border);
       overflow: hidden;
       animation: fadeIn 0.4s ease-out;
     }
-    
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: scale(0.95);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-    
     .result-header {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      padding: 20px 24px;
-      font-weight: 600;
+      padding: 16px 20px;
+      font-weight: 700;
+      font-size: 14px;
       display: flex;
       align-items: center;
       gap: 10px;
+      color: white;
     }
-    
-    .result-body {
-      padding: 24px;
-    }
-    
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 20px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-    }
-    
-    .field:last-of-type {
-      margin-bottom: 0;
-      padding-bottom: 0;
-      border-bottom: none;
-    }
-    
-    .field-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    
-    .field-value {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    
+    .result-header.ccitt { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .result-header.crc32 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+
+    .result-body { padding: 20px; }
+    .field { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .field:last-of-type { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .field-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: block; }
+
     .code {
       font-family: 'Monaco', 'Courier New', monospace;
-      padding: 12px 16px;
+      padding: 10px 14px;
       background: var(--text-primary);
       color: white;
       border-radius: 10px;
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 18px;
-      font-weight: 600;
-      flex: 1;
-      justify-content: space-between;
-      box-shadow: var(--shadow-sm);
-    }
-    
-    .copy-btn {
-      background: rgba(255,255,255,0.1);
-      border: none;
-      padding: 8px;
-      border-radius: 8px;
-      cursor: pointer;
       display: flex;
       align-items: center;
-      justify-content: center;
-      transition: all 0.2s ease;
-      flex-shrink: 0;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      justify-content: space-between;
     }
-    
-    .copy-btn:hover {
-      background: rgba(255,255,255,0.2);
-      transform: scale(1.1);
+    .copy-btn {
+      background: rgba(255,255,255,0.1); border: none; padding: 7px; border-radius: 7px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s ease; flex-shrink: 0;
     }
-    
-    .copy-btn.copied {
-      background: var(--success);
+    .copy-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
+    .copy-btn.copied { background: var(--success); }
+    .copy-icon, .check-icon { width: 16px; height: 16px; fill: white; }
+
+    .file-row {
+      display: flex; align-items: center; gap: 12px;
+      margin-top: 8px;
+      background: var(--bg-main); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 20px; margin-bottom: 24px;
     }
-    
-    .copy-icon {
-      width: 18px;
-      height: 18px;
-      fill: white;
-    }
-    
-    .check-icon {
-      width: 18px;
-      height: 18px;
-      fill: white;
-    }
-    
+    .file-row-label { font-size: 13px; color: var(--text-secondary); font-weight: 600; }
+    .file-row-name { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+
     small.note {
-      display: block;
-      margin-top: 16px;
-      color: var(--text-secondary);
-      font-size: 13px;
-      line-height: 1.6;
-      padding: 16px;
-      background: white;
-      border-radius: 10px;
-      border-left: 3px solid var(--primary);
+      display: block; margin-top: 20px; color: var(--text-secondary);
+      font-size: 13px; line-height: 1.6; padding: 14px 16px;
+      background: white; border-radius: 10px; border-left: 3px solid var(--primary);
     }
-    
     footer {
-      margin-top: 32px;
-      text-align: center;
-      color: var(--text-secondary);
-      font-size: 13px;
-      padding-top: 24px;
-      border-top: 1px solid var(--border);
+      margin-top: 32px; text-align: center; color: var(--text-secondary);
+      font-size: 13px; padding-top: 24px; border-top: 1px solid var(--border);
     }
-    
     @media (max-width: 768px) {
-      .card {
-        padding: 32px 24px;
-      }
-      
-      h1 {
-        font-size: 24px;
-      }
-      
-      .upload-section {
-        padding: 24px 16px;
-      }
+      .card { padding: 32px 24px; }
+      h1 { font-size: 22px; }
+      .upload-section { padding: 24px 16px; }
     }
   </style>
 </head>
 <body>
   <main class="card">
     <div class="header">
-      <h1>CRC-16-CCITT File Checker</h1>
-      <p class="lead">Compute 16-bit CRC using polynomial 0x1021 (CCITT standard) for any file</p>
+      <h1>CRC File Checker</h1>
+      <p class="lead">Compute both CRC-16-CCITT (0x1021) and CRC-32 checksums for any file</p>
     </div>
 
     <div class="upload-section" id="uploadSection">
@@ -357,94 +199,137 @@
     <div style="text-align: center;">
       <button id="calcBtn" disabled>
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-          <polyline points="12 6 12 12 16 14"/>
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
         </svg>
-        Compute CRC
+        Compute CRCs
       </button>
     </div>
 
-    <div class="result" id="result" hidden>
-      <div class="result-header">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 6 9 17 4 12"/>
+    <div id="resultsArea" hidden>
+      <div class="file-row">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/>
         </svg>
-        Calculation Complete
+        <div>
+          <div class="file-row-label">File</div>
+          <div class="file-row-name" id="fileName">-</div>
+        </div>
       </div>
-      <div class="result-body">
-        <div class="field">
-          <span class="field-label">File Name</span>
-          <div class="field-value">
-            <span id="fileName" style="font-weight: 600; color: var(--text-primary);">-</span>
+
+      <div class="results-grid">
+        <!-- CRC-16-CCITT -->
+        <div class="result">
+          <div class="result-header ccitt">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            CRC-16-CCITT
+          </div>
+          <div class="result-body">
+            <div class="field">
+              <span class="field-label">Hexadecimal</span>
+              <div class="code">
+                <span id="crc16Hex">0x0000</span>
+                <button class="copy-btn" id="copyHex16Btn" title="Copy">
+                  <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 18H8V7h11v16z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label">Decimal</span>
+              <div class="code">
+                <span id="crc16Dec">0</span>
+                <button class="copy-btn" id="copyDec16Btn" title="Copy">
+                  <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 18H8V7h11v16z"/></svg>
+                </button>
+              </div>
+            </div>
+            <small class="note">Polynomial 0x1021, init 0x0000, no final XOR, 16-bit</small>
           </div>
         </div>
-        
-        <div class="field">
-          <span class="field-label">CRC (Hexadecimal)</span>
-          <div class="field-value">
-            <span class="code">
-              <span id="crcHex">0x0000</span>
-              <button class="copy-btn" id="copyHexBtn" title="Copy to clipboard">
-                <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                  <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 18H8V7h11v16z"/>
-                </svg>
-              </button>
-            </span>
+
+        <!-- CRC-32 -->
+        <div class="result">
+          <div class="result-header crc32">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            CRC-32
+          </div>
+          <div class="result-body">
+            <div class="field">
+              <span class="field-label">Hexadecimal</span>
+              <div class="code">
+                <span id="crc32Hex">0x00000000</span>
+                <button class="copy-btn" id="copyHex32Btn" title="Copy">
+                  <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 18H8V7h11v16z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label">Decimal</span>
+              <div class="code">
+                <span id="crc32Dec">0</span>
+                <button class="copy-btn" id="copyDec32Btn" title="Copy">
+                  <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 18H8V7h11v16z"/></svg>
+                </button>
+              </div>
+            </div>
+            <small class="note" style="border-color: #f5576c;">Matches Java's <code>java.util.zip.CRC32</code></small>
           </div>
         </div>
-        
-        <div class="field">
-          <span class="field-label">CRC (Decimal)</span>
-          <div class="field-value">
-            <span class="code">
-              <span id="crcDec">0</span>
-              <button class="copy-btn" id="copyDecBtn" title="Copy to clipboard">
-                <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                  <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 18H8V7h11v16z"/>
-                </svg>
-              </button>
-            </span>
-          </div>
-        </div>
-        
-        <small class="note">
-          <strong>Algorithm Details:</strong> CRC-16-CCITT with polynomial 0x1021, initial value 0x0000, no final XOR, 16-bit result.
-        </small>
       </div>
     </div>
 
-    <footer>
-      Built with HTML, CSS & JavaScript — All processing happens locally in your browser
-    </footer>
+    <footer>Built with HTML, CSS & JavaScript — All processing happens locally in your browser</footer>
   </main>
 
   <script>
+    // ── CRC-16-CCITT (0x1021) ──────────────────────────────────────────────
     function computeCRC16CCITT(bytes) {
-      const polynomial = 0x1021;
+      const poly = 0x1021;
       let crc = 0x0000;
       for (let i = 0; i < bytes.length; i++) {
         crc ^= (bytes[i] << 8);
-        for (let bit = 0; bit < 8; bit++) {
-          if ((crc & 0x8000) !== 0) {
-            crc = ((crc << 1) ^ polynomial) & 0xFFFF;
-          } else {
-            crc = (crc << 1) & 0xFFFF;
-          }
+        for (let b = 0; b < 8; b++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ poly) & 0xFFFF : (crc << 1) & 0xFFFF;
         }
       }
       return crc & 0xFFFF;
     }
 
-    const fileInput = document.getElementById('fileInput');
-    const calcBtn = document.getElementById('calcBtn');
-    const resultBox = document.getElementById('result');
-    const fileNameSpan = document.getElementById('fileName');
+    // ── CRC-32 (matches java.util.zip.CRC32 / zlib) ───────────────────────
+    // Poly 0xEDB88320 (reflected 0x04C11DB7), init 0xFFFFFFFF, final XOR 0xFFFFFFFF
+    const CRC32_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c;
+      }
+      return t;
+    })();
+
+    function computeCRC32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0; // unsigned 32-bit
+    }
+
+    // ── DOM ────────────────────────────────────────────────────────────────
+    const fileInput       = document.getElementById('fileInput');
+    const calcBtn         = document.getElementById('calcBtn');
+    const resultsArea     = document.getElementById('resultsArea');
+    const fileNameSpan    = document.getElementById('fileName');
     const fileNameDisplay = document.getElementById('fileNameDisplay');
-    const uploadSection = document.getElementById('uploadSection');
-    const crcHexSpan = document.getElementById('crcHex');
-    const crcDecSpan = document.getElementById('crcDec');
-    const copyHexBtn = document.getElementById('copyHexBtn');
-    const copyDecBtn = document.getElementById('copyDecBtn');
+    const uploadSection   = document.getElementById('uploadSection');
+
+    const crc16HexSpan = document.getElementById('crc16Hex');
+    const crc16DecSpan = document.getElementById('crc16Dec');
+    const crc32HexSpan = document.getElementById('crc32Hex');
+    const crc32DecSpan = document.getElementById('crc32Dec');
 
     function handleFileSelected(file) {
       if (!file) return;
@@ -457,102 +342,73 @@
     }
 
     fileInput.addEventListener('change', () => {
-      if (fileInput.files.length > 0) {
-        handleFileSelected(fileInput.files[0]);
-      } else {
+      if (fileInput.files.length > 0) handleFileSelected(fileInput.files[0]);
+      else {
         fileNameDisplay.textContent = 'No file selected — or drag & drop here';
         uploadSection.classList.remove('has-file');
         calcBtn.disabled = true;
       }
     });
 
-    // Drag and drop on the full upload section
-    uploadSection.addEventListener('dragenter', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      uploadSection.classList.add('drag-over');
+    ['dragenter','dragover'].forEach(ev => uploadSection.addEventListener(ev, e => {
+      e.preventDefault(); e.stopPropagation(); uploadSection.classList.add('drag-over');
+    }));
+    uploadSection.addEventListener('dragleave', e => {
+      e.preventDefault(); e.stopPropagation();
+      if (!uploadSection.contains(e.relatedTarget)) uploadSection.classList.remove('drag-over');
     });
-
-    uploadSection.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      uploadSection.classList.add('drag-over');
-    });
-
-    uploadSection.addEventListener('dragleave', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      // Only remove if we're leaving the section entirely (not entering a child)
-      if (!uploadSection.contains(e.relatedTarget)) {
-        uploadSection.classList.remove('drag-over');
-      }
-    });
-
-    uploadSection.addEventListener('drop', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
+    uploadSection.addEventListener('drop', e => {
+      e.preventDefault(); e.stopPropagation();
       uploadSection.classList.remove('drag-over');
-      const files = e.dataTransfer.files;
-      if (files.length > 0) {
-        handleFileSelected(files[0]);
-      }
+      if (e.dataTransfer.files.length > 0) handleFileSelected(e.dataTransfer.files[0]);
     });
 
     calcBtn.addEventListener('click', async () => {
       const file = fileInput.files[0];
       if (!file) return;
-      
       calcBtn.disabled = true;
-      calcBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>Processing...';
-      
+      calcBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>Processing…';
+
       try {
-        const buffer = await file.arrayBuffer();
-        const bytes = new Uint8Array(buffer);
-        const crc = computeCRC16CCITT(bytes);
-        const hex = crc.toString(16).toUpperCase().padStart(4, '0');
+        const bytes = new Uint8Array(await file.arrayBuffer());
+
+        const crc16 = computeCRC16CCITT(bytes);
+        const crc32 = computeCRC32(bytes);
 
         fileNameSpan.textContent = file.name;
-        crcHexSpan.textContent = '0x' + hex;
-        crcDecSpan.textContent = String(crc);
-        resultBox.hidden = false;
-        
-        resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        crc16HexSpan.textContent = '0x' + crc16.toString(16).toUpperCase().padStart(4, '0');
+        crc16DecSpan.textContent = String(crc16);
+        crc32HexSpan.textContent = '0x' + crc32.toString(16).toUpperCase().padStart(8, '0');
+        crc32DecSpan.textContent = String(crc32);
+
+        resultsArea.hidden = false;
+        resultsArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } catch (err) {
         alert('Error reading file: ' + err.message);
       } finally {
         calcBtn.disabled = false;
-        calcBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Compute CRC';
+        calcBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Compute CRCs';
       }
     });
 
     async function copyToClipboard(text, btn) {
       try {
         await navigator.clipboard.writeText(text);
-        
-        const originalHTML = btn.innerHTML;
+        const orig = btn.innerHTML;
         btn.classList.add('copied');
         btn.innerHTML = '<svg class="check-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-        
-        setTimeout(() => {
-          btn.classList.remove('copied');
-          btn.innerHTML = originalHTML;
-        }, 1500);
-      } catch (e) {
-        alert('Unable to copy to clipboard');
-      }
+        setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = orig; }, 1500);
+      } catch { alert('Unable to copy'); }
     }
 
-    copyHexBtn.addEventListener('click', () => {
-      copyToClipboard(crcHexSpan.textContent, copyHexBtn);
-    });
-    
-    copyDecBtn.addEventListener('click', () => {
-      copyToClipboard(crcDecSpan.textContent, copyDecBtn);
-    });
-    
-    const style = document.createElement('style');
-    style.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
-    document.head.appendChild(style);
+    document.getElementById('copyHex16Btn').addEventListener('click', () => copyToClipboard(crc16HexSpan.textContent, document.getElementById('copyHex16Btn')));
+    document.getElementById('copyDec16Btn').addEventListener('click', () => copyToClipboard(crc16DecSpan.textContent, document.getElementById('copyDec16Btn')));
+    document.getElementById('copyHex32Btn').addEventListener('click', () => copyToClipboard(crc32HexSpan.textContent, document.getElementById('copyHex32Btn')));
+    document.getElementById('copyDec32Btn').addEventListener('click', () => copyToClipboard(crc32DecSpan.textContent, document.getElementById('copyDec32Btn')));
+
+    const s = document.createElement('style');
+    s.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+    document.head.appendChild(s);
   </script>
 </body>
 </html>
